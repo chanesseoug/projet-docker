@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17
+    container_name: projet-db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    ports:
+      - "5433:5432"  
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build: ./backend
+    container_name: projet-backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://user:password@db:5432/mydb
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: projet-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
